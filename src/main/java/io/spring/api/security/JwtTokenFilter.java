@@ -1,7 +1,7 @@
 package io.spring.api.security;
 
+import io.spring.application.CachedUserService;
 import io.spring.core.service.JwtService;
-import io.spring.core.user.UserRepository;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.Optional;
@@ -17,7 +17,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 @SuppressWarnings("SpringJavaAutowiringInspection")
 public class JwtTokenFilter extends OncePerRequestFilter {
-  @Autowired private UserRepository userRepository;
+  @Autowired private CachedUserService cachedUserService;
   @Autowired private JwtService jwtService;
   private final String header = "Authorization";
 
@@ -30,7 +30,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         .ifPresent(
             id -> {
               if (SecurityContextHolder.getContext().getAuthentication() == null) {
-                userRepository
+                cachedUserService
                     .findById(id)
                     .ifPresent(
                         user -> {
