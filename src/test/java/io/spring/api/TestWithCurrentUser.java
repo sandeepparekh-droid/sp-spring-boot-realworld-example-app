@@ -3,6 +3,7 @@ package io.spring.api;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
+import io.spring.application.CachedUserService;
 import io.spring.application.data.UserData;
 import io.spring.core.service.JwtService;
 import io.spring.core.user.User;
@@ -14,6 +15,8 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 
 abstract class TestWithCurrentUser {
   @MockBean protected UserRepository userRepository;
+
+  @MockBean protected CachedUserService cachedUserService;
 
   @MockBean protected UserReadService userReadService;
 
@@ -34,6 +37,7 @@ abstract class TestWithCurrentUser {
     user = new User(email, username, "123", "", defaultAvatar);
     when(userRepository.findByUsername(eq(username))).thenReturn(Optional.of(user));
     when(userRepository.findById(eq(user.getId()))).thenReturn(Optional.of(user));
+    when(cachedUserService.findById(eq(user.getId()))).thenReturn(Optional.of(user));
 
     userData = new UserData(user.getId(), email, username, "", defaultAvatar);
     when(userReadService.findById(eq(user.getId()))).thenReturn(userData);
